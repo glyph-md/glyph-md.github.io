@@ -4,8 +4,7 @@ Marketing website and landing page for [Glyph](https://github.com/hamidfzm/glyph
 
 Built with [Astro](https://astro.build) and deployed to GitHub Pages. Tracks [hamidfzm/glyph#115](https://github.com/hamidfzm/glyph/issues/115).
 
-- **Live (default):** https://glyph-md.github.io
-- **Custom domain (pending DNS):** https://glyph.md — see [Custom domain](#custom-domain)
+- **Live:** https://glyph-md.github.io (see [Domain](#domain))
 
 ## Internationalization
 
@@ -37,27 +36,32 @@ src/
   i18n/        ui.ts (strings) + utils.ts (translator, dir, paths)
   layouts/     Base.astro (html shell, <head>, dir/lang)
   components/  Header, Hero, Features, Download, Footer, LangPicker, Logo, Landing
-  pages/       index.astro (en) + [lang]/index.astro (fa/es/zh/de)
-public/        assets/ (hero, demo), favicon, robots.txt, CNAME
+  pages/       index.astro (en) + [lang]/index.astro (fa/es/zh/de), robots.txt.ts
+public/        assets/ (hero, demo), favicon
 ```
 
 ## Deployment
 
 Every push to `main` runs [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), which builds the site and publishes it to GitHub Pages. The Pages source must be set to **GitHub Actions** in the repo settings (Settings → Pages → Source).
 
-## Custom domain
+## Domain
 
-`public/CNAME` is set to `glyph.md`. Until DNS for that domain points at GitHub Pages, the site stays reachable at `glyph-md.github.io`. To activate the custom domain, add these DNS records at the `glyph.md` registrar:
+The site lives at `glyph-md.github.io`, the same URL as the `homepage` field in the app's [`package.json`](https://github.com/hamidfzm/glyph/blob/main/package.json). `site` in [`astro.config.mjs`](astro.config.mjs) is the only place the domain is set: the canonical and Open Graph tags, the sitemap and `robots.txt` all derive from it.
 
-```
-A     @   185.199.108.153
-A     @   185.199.109.153
-A     @   185.199.110.153
-A     @   185.199.111.153
-CNAME www glyph-md.github.io.
-```
+To move to a custom domain, keep this order so the canonical never points at a domain that serves something else:
 
-If you are not using `glyph.md` yet, delete `public/CNAME` to keep the site on `glyph-md.github.io` without a redirect.
+1. Point the domain's DNS at GitHub Pages:
+
+   ```
+   A     @   185.199.108.153
+   A     @   185.199.109.153
+   A     @   185.199.110.153
+   A     @   185.199.111.153
+   CNAME www glyph-md.github.io.
+   ```
+
+2. Set it under Settings → Pages → Custom domain. The deploy workflow publishes with `actions/deploy-pages`, which ignores a `public/CNAME` file, so the setting is the only switch.
+3. Flip `homepage` in the app's `package.json`, then change `site` here.
 
 ## Assets
 
